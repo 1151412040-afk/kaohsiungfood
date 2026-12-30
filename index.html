@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="terracotta">
+  <title>高雄美食五大區域互動導覽｜車站核心出發・25家在地經典與米其林必比登全收錄</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Terracotta) */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+
+      /* Ink */
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      /* Borders */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+
+      /* Accents */
+      --primary: #b84a24;
+      --on-primary: #ffffff;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --secondary: #8f6524;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --error: #b82929;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+
+      /* Fonts */
+      --font-headline: 'Noto Serif TC', 'Cormorant Garamond', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.08);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, #d8c3b0, #b5893e, #d8c3b0);
+      --arch-featured-border: #c98a6b;
+      --badge-emerald-border: #b5d6c9;
+      --btn-secondary-border: #c4b29e;
+      --zone-station-tint: rgb(184 74 36 / 0.12);
+      --zone-west-tint: rgb(29 99 86 / 0.12);
+      --zone-north-tint: rgb(181 137 62 / 0.16);
+      --zone-south-tint: rgb(140 56 56 / 0.12);
+      --zone-suburb-tint: rgb(110 71 48 / 0.12);
+
+      /* Semantic tokens */
+      --positive: #1d6356;
+      --warning: #b5893e;
+      --focus: #b84a24;
+
+      /* Dashboard type scale */
+      --display-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.75rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Storefront & dish illustration palette */
+      --viz-sky-day: #e7eeef;
+      --viz-sky-sunset: #f3d7bf;
+      --viz-sea: #92b6ba;
+      --viz-brick: #a85038;
+      --viz-wood: #6e4730;
+      --viz-wood-light: #bc8d65;
+      --viz-tile: #d4c5b2;
+      --viz-steel: #b8b3ac;
+      --viz-gold: #d99b38;
+      --viz-crust: #c4762c;
+      --viz-glaze: #7a2f18;
+      --viz-cream: #fbf6ec;
+      --viz-broth: #e5b869;
+      --viz-herb: #497a4b;
+      --viz-taro: #8c6a96;
+      --viz-lantern: #d94a2b;
+      --viz-neon-warm: #e69d35;
+      --viz-rail-red: #c93b3b;
+      --viz-rail-orange: #d97a26;
+      --viz-rail-green: #2b7a5e;
+      --viz-char: #3c2b23;
+      --viz-paper-grid: rgb(143 101 36 / 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Masthead */
+    .hero-header {
+      padding-block: var(--space-md) var(--space-sm);
+      border-bottom: var(--warm-hairline);
+    }
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .kicker-en {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.6875rem;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+    .title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .lede {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+      font-size: var(--subhead-size);
+      line-height: 1.65;
+    }
+
+    /* Riad Arch KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .arch-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--arch-featured-border);
+    }
+    .arch-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .arch-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .arch-caption {
+      margin-top: var(--space-xs);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Brass Ornamental Rule */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-block: var(--space-xs);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Explorer Workspace: Radial Map + Zone Dossier / Inspector */
+    .explorer-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .panel-subtitle {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Schematic Radial Map */
+    .radial-map-wrap {
+      position: relative;
+      background-color: var(--background);
+      background-image:
+        linear-gradient(var(--viz-paper-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--viz-paper-grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      min-height: 440px;
+      overflow: hidden;
+    }
+    .radial-map-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 440px;
+      user-select: none;
+    }
+    .map-sector {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out), filter var(--dur-short) var(--ease-out);
+    }
+    .map-sector:hover { opacity: 0.92; }
+    .map-pin {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .map-pin:hover, .map-pin:focus-visible {
+      transform: scale(1.22);
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+
+    /* Right Side Stack: Zone Brief + Pin Inspector + Analytics */
+    .side-stack {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .zone-brief-card {
+      background: var(--primary-container);
+      border: 1px solid var(--arch-featured-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .zone-brief-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .zone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--on-primary-container);
+    }
+    .zone-brief-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    .zone-brief-desc {
+      margin: 0 0 var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+    .zone-transit-note {
+      font-size: 0.8125rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .pin-inspector {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .pin-inspector-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .chart-box {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      min-height: 220px;
+      height: 220px;
+      width: 100%;
+    }
+
+
+    /* Google Maps storefront & Street View panel */
+    .visual-showcase .storefront-live-panel { margin: 0; border: 0; border-radius: 0; }
+    .storefront-live-panel {
+      margin: 0 0 var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      background: var(--surface-container);
+    }
+    .storefront-live-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; font-size: .82rem; font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .storefront-live-map { width: 100%; height: 340px; border: 0; display: block; background: var(--surface-container-high); }
+    .storefront-live-actions { display:flex; flex-wrap:wrap; gap:8px; padding: 10px 12px; }
+    .storefront-live-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:36px;
+      padding:6px 12px; border-radius:999px; text-decoration:none; font-size:.8rem; font-weight:700;
+      border:1px solid var(--btn-secondary-border); color:var(--on-surface); background:var(--surface-container-low); }
+    .storefront-live-actions a.primary { background:var(--primary); color:white; border-color:var(--primary); }
+    .storefront-live-note { padding: 0 12px 10px; font-size:.72rem; color:var(--on-surface-variant); }
+    @media (max-width: 600px) { .storefront-live-map { height: 280px; } }
+
+    /* Filter & Search Bar */
+    .controls-panel {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .zone-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .zone-tab-btn {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .zone-tab-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .zone-tab-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--soft-shadow);
+    }
+    .zone-count-tag {
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: var(--rounded-full);
+      background: rgb(38 27 21 / 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+    .zone-tab-btn.is-active .zone-count-tag {
+      background: rgb(255 255 255 / 0.22);
+      color: var(--on-primary);
+    }
+
+    .filter-inputs-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: 6px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .text-input, .select-input {
+      min-height: 44px;
+      width: 100%;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 10px 14px;
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select-input {
+      padding-right: 36px;
+    }
+    .text-input:focus, .select-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgb(184 74 36 / 0.14);
+      outline: none;
+    }
+
+    .toggle-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .filter-chip-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .filter-chip-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .filter-chip-btn.is-active {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+
+    .results-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--warm-hairline);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      min-height: 44px;
+      padding: 9px 18px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-secondary {
+      min-height: 44px;
+      padding: 9px 18px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--btn-secondary-border);
+      background: transparent;
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-bookmark {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-bookmark.is-saved {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+
+    /* Badges */
+    .badge-emerald {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--badge-emerald-border);
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-brass {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--arch-featured-border);
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 25 Shop Directory Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .shop-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .shop-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .shop-card.is-highlighted {
+      box-shadow: 0 0 0 3px var(--primary), var(--soft-shadow-raised);
+    }
+
+    .shop-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-md) var(--space-sm);
+      border-bottom: var(--warm-hairline);
+    }
+    .shop-id-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .shop-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dual-Scene Visual Showcase Frame */
+    .visual-showcase {
+      background: var(--background);
+      border-bottom: var(--warm-hairline);
+      position: relative;
+    }
+    .visual-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 480 / 230;
+    }
+    .visual-caption-bar {
+      background: var(--surface-container);
+      padding: 8px var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      border-top: var(--warm-hairline);
+      display: grid;
+      gap: 2px;
+    }
+    .visual-caption-bar strong {
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+
+    /* Shop Card Body */
+    .shop-body {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      flex: 1;
+      align-content: start;
+    }
+    .shop-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .shop-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.3rem;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .shop-tagline {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 2px 0 0;
+    }
+    .shop-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+    }
+
+    .dish-chips-box {
+      display: grid;
+      gap: 6px;
+      padding-top: var(--space-xs);
+    }
+    .dish-chips-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .dish-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .dish-chip {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 4px 10px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .shop-meta-list {
+      margin-top: auto;
+      padding-top: var(--space-sm);
+      border-top: var(--warm-hairline);
+      display: grid;
+      gap: 6px;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .shop-meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+    .shop-meta-row svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+
+    .shop-card-footer {
+      padding: var(--space-sm) var(--space-md) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Route Planner Section (Persistent via notebookAppApi) */
+    .planner-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--arch-featured-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .planner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .saved-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .saved-item {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .saved-item-info {
+      display: grid;
+      gap: 2px;
+    }
+    .saved-item-title {
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .saved-item-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .empty-state-box {
+      background: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      text-align: center;
+      color: var(--on-surface-variant);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .planner-notes-box {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .textarea-input {
+      width: 100%;
+      min-height: 110px;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 10px 12px;
+      color: var(--on-surface);
+      resize: vertical;
+      line-height: 1.55;
+    }
+    .status-msg {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      min-height: 1.2em;
+    }
+
+    /* Empty search state */
+    .no-results-panel {
+      grid-column: 1 / -1;
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+    }
+
+    /* Footer */
+    .sources-footer {
+      border-top: var(--warm-hairline);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    @media (max-width: 960px) {
+      .explorer-band,
+      .planner-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-inputs-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-sm);
+      }
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      .radial-map-wrap,
+      .radial-map-svg {
+        min-height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="kicker-row">
+        <span class="kicker">
+          <i data-lucide="compass" width="16" height="16"></i>
+          以高雄車站為中心・五大分區美食全覽
+        </span>
+        <span class="kicker-en">Kaohsiung Culinary Atlas · 25 Curated Spots</span>
+      </div>
+      <h1 class="title">高雄美食五大區域<em>互動導覽</em></h1>
+      <p class="lede">
+        以台鐵與捷運紅線交會的「高雄車站」為座標原點，向外輻射劃分為<strong>車站核心區、西側老城港灣區、北側巨蛋夜市區、南側商圈區、大北高雄郊區</strong>。完整收錄 25 家在地老字號與 2026 米其林必比登推介名店，整合 Google 地圖店址預覽、店家照片／街景入口、地圖直接顯示、交通動線與隨身行程規劃。
+      </p>
+    </header>
+
+    <!-- 4 Arch Metric Cards -->
+    <section class="kpi-grid" aria-label="導覽重點統計">
+      <div class="arch-card is-featured">
+        <div class="arch-label">五大區域精選收錄</div>
+        <div class="arch-value">25 家</div>
+        <div class="arch-caption">每區精選 5 席指標名店</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-label">米其林必比登推介</div>
+        <div class="arch-value">8 家</div>
+        <div class="arch-caption">含肉燥飯三強・老字號名店</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-label">銅板入手最低價</div>
+        <div class="arch-value">NT$ 10</div>
+        <div class="arch-caption">三民市場旁黑糖粉圓冰起</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-label">我的收藏路線</div>
+        <div class="arch-value" id="kpi-saved-count">0 站</div>
+        <div class="arch-caption" id="kpi-saved-caption">可跨工作階段保存行程</div>
+      </div>
+    </section>
+
+    <div class="ornament-rule" aria-hidden="true">
+      ◆ KAOHSIUNG STATION RADIAL HUB ◆
+    </div>
+
+    <!-- Interactive Radial Map + Zone Dossier / Pin Inspector + Analytics -->
+    <section class="explorer-band" aria-label="高雄車站輻射美食分區地圖與區域解析">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">高雄車站輻射分區導覽圖</h2>
+            <p class="panel-subtitle">點選五大分區扇面可篩選該區店家；點選任一編號圓點（#01–#25）可於右側預覽店家資訊；每張店家卡片另提供 Google 地圖、店家照片搜尋與街景入口。</p>
+          </div>
+          <button type="button" class="btn-secondary" onclick="selectZone('all')">
+            <i data-lucide="layers" width="16" height="16"></i>
+            檢視全區 25 家
+          </button>
+        </div>
+
+        <div class="radial-map-wrap">
+          <svg id="radial-map-svg" class="radial-map-svg" viewBox="0 0 700 480" role="img" aria-label="高雄五大美食區域與高雄車站相對位置互動示意圖">
+            <!-- Dynamically rendered schematic map -->
+          </svg>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--primary);"></span> 高雄車站／在地名店</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--tertiary);"></span> 米其林必比登推介（雙環標記）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--viz-rail-red);"></span> 捷運紅線（南岡山—小港）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--viz-rail-orange);"></span> 捷運橘線（西子灣—鳳山）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--viz-rail-green);"></span> 港灣輕軌動線</span>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <!-- Active Zone Brief -->
+        <div class="zone-brief-card" id="zone-brief-card">
+          <div class="zone-brief-top">
+            <span class="zone-pill" id="zone-brief-pill">全區總覽</span>
+            <span class="badge-emerald" id="zone-brief-michelin">必比登 8 家</span>
+          </div>
+          <h3 class="zone-brief-title" id="zone-brief-title">高雄車站出發・五大味覺軸線</h3>
+          <p class="zone-brief-desc" id="zone-brief-desc">
+            高雄美食由傳統市場的銅板早點與人情味小吃展開，西向串連鹽埕、哈瑪星與旗津港灣老店；北向直抵巨蛋與瑞豐夜市；南向延伸至苓雅市場、三多商圈與夢時代；更可沿紅線與國道深入仁武、岡山、楠梓、橋頭與旗山。
+          </p>
+          <div class="zone-transit-note" id="zone-brief-transit">
+            <i data-lucide="train-front" width="16" height="16"></i>
+            <span>建議動線：依「同區順遊」原則安排，避免南北跨區折返，可善用高捷紅橘線與輕軌串連。</span>
+          </div>
+        </div>
+
+        <!-- Selected Pin Inspector -->
+        <div class="pin-inspector" id="pin-inspector">
+          <div class="zone-brief-top">
+            <span class="field-label">地圖點位即時預覽</span>
+            <span id="inspector-badge" class="badge-brass">請點選地圖標記</span>
+          </div>
+          <h3 class="zone-brief-title" id="inspector-title">北港蔡三代筒仔米糕（#07）</h3>
+          <p class="zone-brief-desc" id="inspector-desc">
+            1956年創立於鹽埕愛河畔，米其林必比登推介名店。陳放兩年舊米蒸出的筒仔米糕搭肉燥滷汁與嫩薑，再配一碗香菇瘦肉鮮甜蒸蛋湯是經典吃法。
+          </p>
+          <div class="pin-inspector-actions" id="inspector-actions">
+            <button type="button" class="btn-primary" onclick="scrollToShopCard(7)">
+              <i data-lucide="arrow-down-circle" width="16" height="16"></i>
+              前往店家詳細卡片
+            </button>
+            <button type="button" class="btn-secondary" onclick="toggleBookmark(7)">
+              <i data-lucide="bookmark-plus" width="16" height="16"></i>
+              加入我的路線
+            </button>
+          </div>
+        </div>
+
+        <!-- Zone Comparison Chart -->
+        <div class="chart-box">
+          <div class="panel-header" style="margin-bottom: var(--space-xs);">
+            <div>
+              <h3 class="zone-brief-title" style="font-size: 1.05rem;">各區銅板美食與必比登分佈</h3>
+              <p class="panel-subtitle" style="font-size: 0.8rem;">統計本指南五大區域收錄之必比登推介與百元內開吃店家數</p>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="zone-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Controls -->
+    <section class="controls-panel" aria-label="五大分區與條件篩選">
+      <div class="zone-tabs" role="tablist" aria-label="選擇高雄五大美食區域">
+        <button type="button" class="zone-tab-btn is-active" data-zone="all" onclick="selectZone('all')">
+          全部區域 <span class="zone-count-tag">25</span>
+        </button>
+        <button type="button" class="zone-tab-btn" data-zone="station" onclick="selectZone('station')">
+          1. 車站核心區 <span class="zone-count-tag">5</span>
+        </button>
+        <button type="button" class="zone-tab-btn" data-zone="west" onclick="selectZone('west')">
+          2. 西側老城港灣區 <span class="zone-count-tag">5</span>
+        </button>
+        <button type="button" class="zone-tab-btn" data-zone="north" onclick="selectZone('north')">
+          3. 北側巨蛋夜市區 <span class="zone-count-tag">5</span>
+        </button>
+        <button type="button" class="zone-tab-btn" data-zone="south" onclick="selectZone('south')">
+          4. 南側商圈區 <span class="zone-count-tag">5</span>
+        </button>
+        <button type="button" class="zone-tab-btn" data-zone="suburb" onclick="selectZone('suburb')">
+          5. 大北高雄郊區 <span class="zone-count-tag">5</span>
+        </button>
+      </div>
+
+      <div class="filter-inputs-row">
+        <div class="field-group">
+          <label class="field-label" for="search-input">關鍵字搜尋（店名、行政區、招牌菜色、特色）</label>
+          <input
+            id="search-input"
+            class="text-input"
+            type="text"
+            placeholder="例如：蒸蛋湯、肉燥飯、烤鴨、鹽埕、10元"
+            oninput="handleSearchInput(this.value)"
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="category-select">料理與餐點類型</label>
+          <select id="category-select" class="select-input" onchange="handleCategoryChange(this.value)">
+            <option value="all">全部類型（25 家）</option>
+            <option value="snack">在地小吃・麵飯切仔料</option>
+            <option value="breakfast">市場早點・傳統早餐</option>
+            <option value="nightmarket">夜市排隊・炸物酥餅</option>
+            <option value="dessert">冰品・手搖・咖啡甜點・伴手禮</option>
+            <option value="feast">火鍋・燒肉・烤鴨・蔬食宴席</option>
+          </select>
+        </div>
+
+        <div class="toggle-chips-row">
+          <button type="button" id="chip-michelin" class="filter-chip-btn" onclick="toggleFilterFlag('michelin')">
+            <i data-lucide="award" width="16" height="16"></i>
+            只看米其林必比登 (8)
+          </button>
+          <button type="button" id="chip-budget" class="filter-chip-btn" onclick="toggleFilterFlag('budget')">
+            <i data-lucide="coins" width="16" height="16"></i>
+            百元內開吃
+          </button>
+          <button type="button" id="chip-saved" class="filter-chip-btn" onclick="toggleFilterFlag('savedOnly')">
+            <i data-lucide="bookmark" width="16" height="16"></i>
+            只看已收藏
+          </button>
+        </div>
+      </div>
+
+      <div class="results-meta-bar">
+        <span id="results-summary">目前顯示 <strong>25</strong> / 25 家高雄推薦美食</span>
+        <button type="button" class="btn-secondary" style="min-height: 36px; padding: 4px 14px; font-size: 0.8125rem;" onclick="resetFilters()">
+          重設所有篩選條件
+        </button>
+      </div>
+    </section>
+
+    <!-- 25 Shop Cards Grid -->
+    <section aria-label="25家高雄在地美食與必比登店家圖鑑">
+      <div id="shops-grid" class="card-grid">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </section>
+
+    <!-- Persistent Food Route Planner -->
+    <section class="planner-panel" aria-label="高雄美食一日遊路線規劃">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">我的高雄美食一日遊路線收藏夾</h2>
+          <p class="panel-subtitle">在上方店家卡片點選「加入路線」即可編排專屬清單；支援公休日提醒、備註筆記與文字檔匯出，資料會自動保留。</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" class="btn-secondary" onclick="exportItinerary()">
+            <i data-lucide="download" width="16" height="16"></i>
+            匯出路線清單 (.txt)
+          </button>
+          <button type="button" id="reset-route-btn" class="btn-secondary" onclick="clearSavedRoute(this)">
+            <i data-lucide="trash-2" width="16" height="16"></i>
+            清空路線
+          </button>
+        </div>
+      </div>
+
+      <div class="planner-grid">
+        <div id="saved-route-container">
+          <!-- Populated or empty state -->
+        </div>
+
+        <div class="planner-notes-box">
+          <div class="field-group">
+            <label class="field-label" for="trip-notes-input">行程交通與排隊備忘錄（自動儲存）</label>
+            <textarea
+              id="trip-notes-input"
+              class="textarea-input"
+              placeholder="記錄出發時間、高捷站點轉乘、同行親友想點的必吃品項或公休日提醒…"
+              oninput="handleNoteInput(this.value)"
+            ></textarea>
+          </div>
+          <div class="preset-row" style="justify-content: flex-start; margin-top: 0;">
+            <button type="button" class="btn-secondary" style="min-height: 38px; padding: 6px 12px; font-size: 0.8125rem;" onclick="applyPreset('yancheng')">
+              套用：鹽埕港灣一日散步
+            </button>
+            <button type="button" class="btn-secondary" style="min-height: 38px; padding: 6px 12px; font-size: 0.8125rem;" onclick="applyPreset('bib')">
+              套用：必比登肉燥與經典巡禮
+            </button>
+            <button type="button" class="btn-secondary" style="min-height: 38px; padding: 6px 12px; font-size: 0.8125rem;" onclick="applyPreset('budget')">
+              套用：銅板早吃到晚攻略
+            </button>
+          </div>
+          <div id="planner-status" class="status-msg" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources Footer (Plain text only, no external links) -->
+    <footer class="sources-footer">
+      <div><strong>資料來源整理與考據說明：</strong></div>
+      <div>
+        本導覽彙整自《食尚玩家》「高雄美食28家推薦必吃：傳奇烤鴨、米其林蒸蛋湯」、《食代誌》「2026高雄米其林必比登完整名單（21家餐廳）」、兔兒毛毛姊妹花「高雄瑞豐夜市美食推薦10家必吃」、BringYou「高雄鹽埕美食在地人激推必吃地圖」、KKday「高雄美食餐廳推薦」與網羅天下「高雄一日遊與在地早餐攻略」。
+      </div>
+      <div>
+        註：各店家之實際公休日、排隊狀況與現場售價請以門市公告為準；橋仔頭黃家肉燥飯不定休，造訪前建議先致電確認。
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const ZONES = {
+      all: {
+        id: `all`,
+        name: `全區總覽`,
+        pill: `全區 5 大分區`,
+        title: `高雄車站出發・五大味覺軸線`,
+        desc: `以高雄車站為中心輻射展開：車站周邊聚集傳統市場銅板早點；西側鹽埕與旗津保留半世紀港灣老店；北側巨蛋與瑞豐夜市集結人氣排隊小吃；南側串連苓雅市場與夢時代商圈；大北高雄郊區則藏著必比登羊肉、蒸餃與傳奇烤鴨。`,
+        transit: `建議動線：依「同區順遊」安排最省時，捷運紅線（R）貫穿南北，橘線（O）與輕軌（C）串連鹽埕與港灣。`,
+        michelinLabel: `必比登 8 家`
+      },
+      station: {
+        id: `station`,
+        name: `車站核心區`,
+        pill: `1. 車站核心區`,
+        title: `高雄車站・三民・南華・前金市場帶`,
+        desc: `緊鄰高雄車站與捷運美麗島／前金站生活圈，是高雄最接地氣的市場早午餐與庶民小吃密度核心。早上吃南華市場大鍋雜菜湯或六合湯包，下午來三民市場吃60年烤黑輪與10元粉圓冰，還能品嚐必比登前金肉燥飯。`,
+        transit: `交通核心：台鐵高雄車站、捷運 R11 高雄車站／R10 美麗島站／O4 前金站步行生活圈。`,
+        michelinLabel: `必比登 1 家`
+      },
+      west: {
+        id: `west`,
+        name: `西側老城港灣區`,
+        pill: `2. 西側老城港灣區`,
+        title: `鹽埕老街・駁二・西子灣・旗津燈塔`,
+        desc: `曾經最繁華的商業老城與高雄港灣，至今保留半世紀以上的經典口味。沿著新樂街奶茶一條街與愛河畔，一次收集鴨肉珍、北港蔡三代筒仔米糕與蒸蛋湯、港園拌麵，傍晚再搭渡輪上旗津燈塔喝海景咖啡。`,
+        transit: `交通核心：捷運橘線 O2 鹽埕埔站、O1 西子灣站轉乘輕軌（駁二、真愛碼頭、文武聖殿站）與旗津渡輪。`,
+        michelinLabel: `必比登 2 家`
+      },
+      north: {
+        id: `north`,
+        name: `北側巨蛋夜市區`,
+        pill: `3. 北側巨蛋夜市區`,
+        title: `左營・漢神巨蛋・瑞豐夜市不夜城`,
+        desc: `高鐵左營站與捷運巨蛋站帶動北高雄最熱鬧的夜食戰區。第12排天使雞排、曾氏福建炒麵與何佳佳蔥油餅是瑞豐夜市必排指標；若想吹冷氣聚餐，漢神巨蛋5樓有五星級漢來蔬食，左營區另有必比登弘記肉燥飯舖。`,
+        transit: `交通核心：捷運紅線 R14 巨蛋站 1 號出口步行 2–5 分鐘直達瑞豐夜市與漢神巨蛋。`,
+        michelinLabel: `必比登 1 家`
+      },
+      south: {
+        id: `south`,
+        name: `南側商圈區`,
+        pill: `4. 南側商圈區`,
+        title: `苓雅市場・三多商圈・前鎮夢時代`,
+        desc: `結合苓雅老市場人情味與現代百貨水岸地標。白天在苓雅市場大啖60年老牌白糖粿與泰順街排隊猜心泡芙，晚上轉往青年一路吃必比登冠軍柏弘肉燥飯，或至前鎮享受亞洲最美水上燒肉碳佐麻里與先生手作千層。`,
+        transit: `交通核心：捷運紅線 R8 三多商圈站、R6 凱旋站轉乘輕軌夢時代／凱旋瑞田站。`,
+        michelinLabel: `必比登 1 家`
+      },
+      suburb: {
+        id: `suburb`,
+        name: `大北高雄郊區`,
+        pill: `5. 大北高雄郊區`,
+        title: `仁武・楠梓・橋頭・岡山・旗山`,
+        desc: `跨出市中心往北與東側山城延伸，蘊藏極強的指標名店！包括日賣千隻的仁武烤鴨、楠梓平價小鼎泰豐楊寶寶蒸餃、橋頭老街一甲子黃家肉燥飯、岡山必比登現宰溫體舊市羊肉，以及旗山老街40年香蕉芭娜娜。`,
+        transit: `交通核心：捷運紅線北段（R19 楠梓／R22A 橋頭糖廠／R24 岡山）或台鐵、國道自駕順遊。`,
+        michelinLabel: `必比登 3 家`
+      }
+    };
+
+    const SHOPS = [
+      {
+        id: 1,
+        name: `廖家黑輪`,
+        tagline: `三民市場60年一甲子烤黑輪老字號`,
+        zone: `station`,
+        zoneName: `車站核心區`,
+        district: `三民區`,
+        category: `snack`,
+        categoryLabel: `在地小吃`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 3.9★`,
+        address: `高雄市三民區三民街192號（三民市場內）`,
+        transit: `台鐵高雄車站／捷運前金站步行約 10–12 分鐘`,
+        phone: `07-2011020`,
+        hours: `週一至週日 10:30–20:00`,
+        closedDay: `無固定公休`,
+        dishes: [`人氣三寶（黑輪片・黑輪條・米血）$50`, `關東煮`, `手工大腸包小腸`],
+        desc: `隱身在三民市場裡飄香超過一甲子的台式下午茶代表，內用區總是擠滿在地饕客。手工製作的黑輪烤至軟Ｑ微焦最迷人，整組「人氣三寶」只要50元，一次吃到烤黑輪片、烤黑輪條與烤米血，另有關東煮與大腸包小腸可搭配。`,
+        facadeType: `market-grill`,
+        dishType: `black-oden`,
+        visualFacadeNote: `三民市場騎樓老攤位，炭火烤架冒出焦香白煙與手寫木牌。`,
+        visualDishNote: `「人氣三寶」手工黑輪片、黑輪條與米血刷醬烤至微焦金黃。`,
+        mapX: 332,
+        mapY: 222
+      },
+      {
+        id: 2,
+        name: `黃家粉圓冰`,
+        tagline: `10元超佛心黑糖粉圓冰・三民市場旁消暑名店`,
+        zone: `station`,
+        zoneName: `車站核心區`,
+        district: `前金區`,
+        category: `dessert`,
+        categoryLabel: `古早味冰品`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 4.2★`,
+        address: `高雄市前金區河南二路131號（三民市場與三鳳宮旁）`,
+        transit: `高雄車站／捷運前金站步行約 10 分鐘`,
+        phone: `07-2821010`,
+        hours: `週一至週五 12:30–21:00；週六至週日 12:00–21:00`,
+        closedDay: `無固定公休`,
+        dishes: [`黑糖粉圓冰（小碗）$10`, `加購手工布丁 $40`, `仙草冰`],
+        desc: `位於河南二路上的古早味冰店，招牌黑糖粉圓冰小碗一碗只要10元，價格極度佛心！粉圓Ｑ彈有嚼勁，搭配清甜不膩的黑糖水清爽順口；內行老饕推薦必加點一顆濃醇蛋香、綿密滑順的手工布丁更對味。`,
+        facadeType: `ice-counter`,
+        dishType: `tapioca-ice`,
+        visualFacadeNote: `騎樓敞開式古早味冰檯，透明配料櫃與黑糖粉圓大鍋。`,
+        visualDishNote: `晶亮剉冰淋滿黑糖水與Ｑ彈珍珠，頂端放上焦糖手工布丁。`,
+        mapX: 315,
+        mapY: 245
+      },
+      {
+        id: 3,
+        name: `阿蘭古早味`,
+        tagline: `南華市場70年三代台式早午餐・大鍋雜菜湯`,
+        zone: `station`,
+        zoneName: `車站核心區`,
+        district: `新興區`,
+        category: `breakfast`,
+        categoryLabel: `市場早點`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 4.1★`,
+        address: `高雄市新興區南華路33號（南華路與復橫路交叉口）`,
+        transit: `捷運紅橘線交會 O5/R10 美麗島站步行約 3 分鐘`,
+        phone: `0913-555-893`,
+        hours: `週二至週日 06:30–14:00`,
+        closedDay: `週一公休`,
+        dishes: [`雜菜湯（大碗）$80`, `堆成山的炒麵／炒米粉`, `大腸豬血湯・肉粽・碗粿`],
+        desc: `南華市場內近70年歷史的三代老攤，每天早上六點半開賣至中午打烊。檯面上堆成小山的炒麵、炒米粉與巨大鍋子裡的「雜菜湯」最為吸睛——大碗80元就撈得到豬皮、肝連、大小腸、菜頭、玉米、油豆腐與豬血，飽足感十足。`,
+        facadeType: `market-pot`,
+        dishType: `mixed-soup`,
+        visualFacadeNote: `南華市場早市攤頭，特大滾沸鐵鍋與堆成小山的炒麵炒米粉。`,
+        visualDishNote: `料多滿溢的大碗雜菜湯，匯集豬皮、大小腸、肝連、菜頭與玉米。`,
+        mapX: 374,
+        mapY: 258
+      },
+      {
+        id: 4,
+        name: `興隆居`,
+        tagline: `六合二路超過一甲子・高雄中式早餐指標`,
+        zone: `station`,
+        zoneName: `車站核心區`,
+        district: `前金區`,
+        category: `breakfast`,
+        categoryLabel: `傳統早餐`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `在地經典代表`,
+        address: `高雄市前金區六合二路186號`,
+        transit: `捷運 O4 前金站步行約 4 分鐘；距高雄車站與六合夜市極近`,
+        phone: `現場排隊購買`,
+        hours: `清晨 04:30 起營業至早午餐時段`,
+        closedDay: `依門市公告`,
+        dishes: [`招牌爆汁湯包`, `酥脆燒餅夾酸菜`, `傳統豆漿`],
+        desc: `在六合二路經營超過一甲子的傳統中式早餐傳奇，凌晨四點半開門前便可見排隊人潮。外皮較厚卻鬆軟帶嚼勁的湯包內餡飽滿多汁；燒餅口感酥脆層次分明，推薦夾入鹹中帶微甜的酸菜一起享用，是許多旅人初訪高雄的第一餐。`,
+        facadeType: `breakfast-shop`,
+        dishType: `soup-bun`,
+        visualFacadeNote: `清晨六合路角間透出暖光，蒸籠白煙繚繞與店前排隊人潮。`,
+        visualDishNote: `飽滿多汁的手工厚皮湯包，搭配夾著酸菜的金黃酥脆燒餅。`,
+        mapX: 312,
+        mapY: 274
+      },
+      {
+        id: 5,
+        name: `前金肉燥飯`,
+        tagline: `2026米其林必比登推介・高雄肉燥飯三強`,
+        zone: `station`,
+        zoneName: `車站核心區`,
+        district: `前金區`,
+        category: `snack`,
+        categoryLabel: `台式小吃`,
+        michelin: true,
+        budgetUnder100: true,
+        rating: `《食代誌》9.48/10`,
+        address: `高雄市前金區（捷運前金站生活圈）`,
+        transit: `捷運橘線 O4 前金站生活圈`,
+        phone: `現場候位與外帶為主`,
+        hours: `午晚餐時段（翻桌快速）`,
+        closedDay: `依店家現場公告`,
+        dishes: [`招牌肉燥飯`, `滷蛋・滷豆腐`, `魚丸湯（建議人均 $100–250）`],
+        desc: `2026年《臺灣米其林指南》必比登推介蟬聯名店，同時被列為高雄肉燥飯三強之一。主打肥瘦比例恰到好處的醇厚肉燥，搭配粒粒分明的熱白飯與傳統滷蛋、滷豆腐、魚丸湯，完美展現高雄庶民日常的深厚底蘊。`,
+        facadeType: `classic-eatery`,
+        dishType: `braised-pork-rice`,
+        visualFacadeNote: `前金區傳統騎樓飯館，不鏽鋼料理檯陳列琥珀色老滷鍋與小菜盤。`,
+        visualDishNote: `油亮肥瘦相間的肉燥鋪滿熱白飯，旁附入味滷蛋、滷豆腐與魚丸湯。`,
+        mapX: 342,
+        mapY: 278
+      },
+      {
+        id: 6,
+        name: `鴨肉珍`,
+        tagline: `鹽埕逾65年第三代老字號・破萬好評必比登名店`,
+        zone: `west`,
+        zoneName: `西側老城港灣區`,
+        district: `鹽埕區`,
+        category: `snack`,
+        categoryLabel: `鴨肉專賣`,
+        michelin: true,
+        budgetUnder100: true,
+        rating: `Google 4.3★（破萬則）`,
+        address: `高雄市鹽埕區五福四路258號`,
+        transit: `捷運 O2 鹽埕埔站步行約 5 分鐘`,
+        phone: `07-5215018`,
+        hours: `週一、週三至週日 10:00–20:20`,
+        closedDay: `週二公休`,
+        dishes: [`鴨肉飯（小 $60 / 大 $70）`, `鴨肉切盤・米血`, `下水湯・特製蒜蓉醬`],
+        desc: `營業超過65年、現由第三代接手，2022年起獲米其林必比登推介且在Google累積破萬則評論。鴨肉飯份量十足，鴨肉多汁不柴，底下肉燥油潤噴香；醬料區一大鍋特製蒜蓉醬更是一絕，沾鴨肉切盤或米血、配一碗下水湯堪稱鹽埕標配。`,
+        facadeType: `yancheng-arcade`,
+        dishType: `roast-duck-plate`,
+        visualFacadeNote: `五福四路鹽埕老騎樓，斬鴨砧板檯面與滿滿排隊食客。`,
+        visualDishNote: `多汁鴨肉片鋪於肉燥白飯上，旁配切盤米血與濃郁蒜蓉醬碟。`,
+        mapX: 214,
+        mapY: 288
+      },
+      {
+        id: 7,
+        name: `北港蔡三代筒仔米糕`,
+        tagline: `1956年愛河畔創立・2026米其林必比登蒸蛋湯`,
+        zone: `west`,
+        zoneName: `西側老城港灣區`,
+        district: `鹽埕區`,
+        category: `snack`,
+        categoryLabel: `米糕小吃`,
+        michelin: true,
+        budgetUnder100: true,
+        rating: `Google 4.4★`,
+        address: `高雄市鹽埕區河西路167號（愛河畔）`,
+        transit: `輕軌文武聖殿站或捷運 O2 鹽埕埔站步行前往`,
+        phone: `07-5517443`,
+        hours: `週一至週二、週四至週日 12:00–20:00`,
+        closedDay: `週三公休`,
+        dishes: [`筒仔米糕 $50`, `蒸蛋湯 $50`, `滷鐵蛋・旗魚丸湯`],
+        desc: `自1956年起在鹽埕河西路飄香至今，2026米其林必比登推介名店。筒仔米糕選用陳放兩年的舊米製作，蒸後淋上肉燥滷汁與瘦肉條、搭嫩薑片，口感軟糯濕潤；再點一碗鋪有香菇與瘦肉絲的招牌「蒸蛋湯」及滷鐵蛋，鮮甜暖胃。`,
+        facadeType: `yancheng-steamer`,
+        dishType: `tube-rice-egg-soup`,
+        visualFacadeNote: `愛河西岸經典店面，白鐵蒸籠一字排開冒出溫暖糯米蒸氣。`,
+        visualDishNote: `倒扣筒仔米糕淋肉燥嫩薑，搭配香菇瘦肉鮮甜蒸蛋湯與黑亮鐵蛋。`,
+        mapX: 238,
+        mapY: 256
+      },
+      {
+        id: 8,
+        name: `港園牛肉麵`,
+        tagline: `飄香半世紀鹽埕麵館・銷魂牛肉與豬腳拌麵`,
+        zone: `west`,
+        zoneName: `西側老城港灣區`,
+        district: `鹽埕區`,
+        category: `snack`,
+        categoryLabel: `經典麵食`,
+        michelin: false,
+        budgetUnder100: false,
+        rating: `Google 4.2★`,
+        address: `高雄市鹽埕區大成街55號`,
+        transit: `輕軌 C11 真愛碼頭站步行約 6 分鐘；捷運鹽埕埔站 3 號出口約 10 分鐘`,
+        phone: `07-5613842`,
+        hours: `週一至週日 10:30–20:00`,
+        closedDay: `無固定公休`,
+        dishes: [`牛肉拌麵`, `豬腳拌麵 $140`, `附贈蔬果大骨清湯`],
+        desc: `鄰近駁二與愛河灣的超人氣老店，約八成熟客皆為一碗「拌麵」而來！碗底以豬油、醬油與特製底醬調和，搭配嚼勁粗麵條與厚實軟爛牛腱或Ｑ彈帶勁豬腳，拌入桌上蒜末後油脂香氣爆發；還貼心附上一小碗清甜大骨清湯解膩。`,
+        facadeType: `noodle-hall`,
+        dishType: `beef-pork-noodle`,
+        visualFacadeNote: `鹽埕巷弄明亮寬敞老麵館，煮麵大灶與海內外觀光客座無虛席。`,
+        visualDishNote: `粗勁拌麵裹滿豬油底醬與蒜末，鋪上軟爛牛肉與Ｑ彈豬腳附清湯。`,
+        mapX: 218,
+        mapY: 315
+      },
+      {
+        id: 9,
+        name: `樺達奶茶（總店）`,
+        tagline: `1982年高雄奶茶始祖・鹽埕奶茶一條街起點`,
+        zone: `west`,
+        zoneName: `西側老城港灣區`,
+        district: `鹽埕區`,
+        category: `dessert`,
+        categoryLabel: `經典手搖`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 4.1★`,
+        address: `高雄市鹽埕區新樂街101號`,
+        transit: `捷運橘線 O2 鹽埕埔站 2 號出口步行約 2 分鐘`,
+        phone: `07-5512151`,
+        hours: `週一至週日 09:00–22:00`,
+        closedDay: `無固定公休`,
+        dishes: [`招牌樺達奶茶 $60`, `加珍珠 +$5`, `紅茶普洱鮮奶特調`],
+        desc: `創立於1982年、擁有超過40年歷史的「高雄奶茶始祖」，帶動新樂街成為名聞全台的「奶茶一條街」。招牌樺達奶茶以紅茶、普洱與鮮奶調製，不加冰塊稀釋，帶有獨特淡淡普洱醇香與滑順奶韻，加上Ｑ彈微甜珍珠正是逛駁二必備散步飲品。`,
+        facadeType: `tea-bar`,
+        dishType: `milk-tea`,
+        visualFacadeNote: `新樂街經典木質茶飲櫃檯，標誌性的不鏽鋼直立式保溫茶桶龍頭。`,
+        visualDishNote: `紅茶、普洱與鮮奶融合的溫潤琥珀奶茶，杯底滿鋪Ｑ彈珍珠。`,
+        mapX: 192,
+        mapY: 278
+      },
+      {
+        id: 10,
+        name: `Shoreline Coffee & Roaster（燈塔店）`,
+        tagline: `全台唯一燈塔咖啡廳・坐擁西子灣海景夕陽`,
+        zone: `west`,
+        zoneName: `西側老城港灣區`,
+        district: `旗津區`,
+        category: `dessert`,
+        categoryLabel: `海景咖啡`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 4.5★`,
+        address: `高雄市旗津區旗下巷34號（高雄燈塔園區）`,
+        transit: `捷運 O1 西子灣站步行至鼓山輪渡站，搭渡輪至旗津後步行上燈塔`,
+        phone: `0913-272-606`,
+        hours: `週一至週日 10:00–21:00`,
+        closedDay: `無固定公休`,
+        dishes: [`檸檬冰咖啡`, `鳳梨冰咖啡`, `精品手沖與甜點（$80–180）`],
+        desc: `全台唯一設置在燈塔園區內的咖啡廳，純白建築搭配西子灣遼闊海岸線，散發如義大利西西里島般的度假氛圍。供應自家烘焙精品手沖咖啡，融合台灣果香的「檸檬冰咖啡」與「鳳梨冰咖啡」清爽沁涼，是午後看船入港與賞夕陽的絕佳據點。`,
+        facadeType: `lighthouse`,
+        dishType: `lighthouse-coffee`,
+        visualFacadeNote: `旗津山崖純白燈塔與白色咖啡吧台，映襯湛藍港灣與落日餘暉。`,
+        visualDishNote: `漸層金黃的鳳梨冰咖啡與切片檸檬特調，伴隨海風品嚐輕食甜點。`,
+        mapX: 120,
+        mapY: 325
+      },
+      {
+        id: 11,
+        name: `天使雞排（瑞豐店）`,
+        tagline: `雞排南霸天・厚切超過50元硬幣的多汁王者`,
+        zone: `north`,
+        zoneName: `北側巨蛋夜市區`,
+        district: `左營區`,
+        category: `nightmarket`,
+        categoryLabel: `夜市名攤`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `網路票選冠軍`,
+        address: `高雄市左營區裕誠路（瑞豐夜市第12排）`,
+        transit: `捷運紅線 R14 巨蛋站 1 號出口步行約 3 分鐘`,
+        phone: `0976-594-881`,
+        hours: `每日 15:00–00:00（週一、三夜市公休照常營業）`,
+        closedDay: `無固定公休`,
+        dishes: [`厚切原味天使雞排`, `辣味椒鹽雞排`],
+        desc: `發跡於新崛江、擁有「雞排南霸天」美譽的排隊名店。選用厚切雞胸肉不刻意拍薄，厚度超越50元硬幣，裹上薄脆麵衣油炸並堅持整片不剪，完美鎖住雞肉鮮嫩肉汁，灑上特調椒鹽後香氣撲鼻，即使夜市公休日也能買到。`,
+        facadeType: `night-market`,
+        dishType: `giant-chicken-cutlet`,
+        visualFacadeNote: `瑞豐夜市第12排明亮招牌攤位，油鍋金黃起鍋與等待人龍。`,
+        visualDishNote: `比50元硬幣還厚的金黃薄脆雞排，咬開飽含滾燙鮮甜肉汁。`,
+        mapX: 300,
+        mapY: 132
+      },
+      {
+        id: 12,
+        name: `曾氏福建炒麵`,
+        tagline: `2014瑞豐夜市起家老店・大火快炒南洋鑊氣`,
+        zone: `north`,
+        zoneName: `北側巨蛋夜市區`,
+        district: `左營區`,
+        category: `nightmarket`,
+        categoryLabel: `夜市熱炒`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `夜市排隊指標`,
+        address: `高雄市左營區裕誠路與南屏路交叉口（瑞豐夜市內）`,
+        transit: `捷運紅線 R14 巨蛋站 1 號出口步行約 3–5 分鐘`,
+        phone: `現場點餐候號`,
+        hours: `週二、週四至週日 17:00–00:00`,
+        closedDay: `週一、週三公休`,
+        dishes: [`招牌南洋福建炒麵`, `海鮮肉片特製醬汁快炒細麵`],
+        desc: `自2014年於瑞豐夜市起家並一路拓展知名度的人氣名攤。不同於傳統台式炒麵，採用細麵條搭配海鮮、肉類與獨門深色醬汁以大火快炒出誘人鑊氣，點餐單總是排滿整排，領取號碼牌後稍候即可品嚐現炒熱騰美味。`,
+        facadeType: `night-market-wok`,
+        dishType: `hokkien-noodles`,
+        visualFacadeNote: `夜市走道深處的紅色帆布攤車，大火鐵鍋爆炒冒出陣陣鑊氣。`,
+        visualDishNote: `吸附濃厚南洋醬香的Ｑ彈細炒麵，點綴鮮蝦、肉片與脆口高麗菜。`,
+        mapX: 342,
+        mapY: 122
+      },
+      {
+        id: 13,
+        name: `何佳佳蔥油餅`,
+        tagline: `夜市必排酥脆蔥油餅・胡椒梅子海苔自由搭`,
+        zone: `north`,
+        zoneName: `北側巨蛋夜市區`,
+        district: `左營區`,
+        category: `nightmarket`,
+        categoryLabel: `夜市點心`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `夜市高人氣`,
+        address: `高雄市左營區裕誠路與南屏路交叉口（瑞豐夜市內）`,
+        transit: `捷運紅線 R14 巨蛋站 1 號出口步行約 3–5 分鐘`,
+        phone: `現場排隊購買`,
+        hours: `週二至週日 15:00–00:00；週一 15:30–00:00`,
+        closedDay: `無固定公休`,
+        dishes: [`現煎酥脆蔥油餅`, `胡椒／梅子／海苔口味任選`],
+        desc: `走進各大夜市總能見到排隊人潮的人氣蔥油餅。捨棄厚軟路線，將餅皮在鐵板上煎到金黃酥脆，入口外酥內香、越嚼越有麵粉甜味，還可依喜好灑上椒鹽、酸甜梅粉或海苔粉，剛起鍋一口接一口停不下來。`,
+        facadeType: `night-market-griddle`,
+        dishType: `scallion-pancake`,
+        visualFacadeNote: `夜市轉角大圓鐵煎台，金色餅皮滋滋作響、師傅俐落切塊裝袋。`,
+        visualDishNote: `外層金黃香酥、夾帶翠綠蔥花的現煎蔥油餅，佐以梅粉或胡椒香。`,
+        mapX: 368,
+        mapY: 142
+      },
+      {
+        id: 14,
+        name: `漢來蔬食（巨蛋店）`,
+        tagline: `五星飯店規格創意蔬食・無肉不歡也會愛上`,
+        zone: `north`,
+        zoneName: `北側巨蛋夜市區`,
+        district: `左營區`,
+        category: `feast`,
+        categoryLabel: `五星蔬食`,
+        michelin: false,
+        budgetUnder100: false,
+        rating: `Google 4.4★`,
+        address: `高雄市左營區博愛二路777號5樓（漢神巨蛋百貨）`,
+        transit: `捷運紅線 R14 巨蛋站 5 號出口直達漢神巨蛋`,
+        phone: `07-5552882`,
+        hours: `週一至週五 11:30–14:30, 17:00–21:00；週末 11:00–15:30, 17:00–21:00`,
+        closedDay: `無固定公休`,
+        dishes: [`陳醋香椿脆三絲 $190（4入）`, `千層蘿蔔絲酥角 $120（2入）`, `川椒宮保猴菇 $380`],
+        desc: `嚴選各地有機農場合作新鮮食材，以五星飯店規格端出港滬點心、台灣特色小吃與異國創意蔬食。單點價格約110至450元，亦提供雙人及多人宴席套餐，精緻口感與層次讓家庭聚餐與葷食老饕都驚豔。`,
+        facadeType: `modern-dept`,
+        dishType: `veggie-dimsum`,
+        visualFacadeNote: `漢神巨蛋五樓雅致木格柵餐廳門面，溫潤吊燈與明亮迎賓櫃檯。`,
+        visualDishNote: `螺旋酥鬆千層蘿蔔絲酥角、香椿脆三絲與紅亮惹味的川椒宮保猴菇。`,
+        mapX: 392,
+        mapY: 158
+      },
+      {
+        id: 15,
+        name: `弘記肉燥飯舖`,
+        tagline: `2026米其林必比登推介・高雄肉燥飯三強左營代表`,
+        zone: `north`,
+        zoneName: `北側巨蛋夜市區`,
+        district: `左營區`,
+        category: `snack`,
+        categoryLabel: `米其林小吃`,
+        michelin: true,
+        budgetUnder100: true,
+        rating: `2026 必比登蟬聯`,
+        address: `高雄市左營區（左營美食生活圈）`,
+        transit: `近高鐵左營站／捷運巨蛋至左營生活圈`,
+        phone: `依門市現場公告`,
+        hours: `午晚餐營業時段`,
+        closedDay: `依店家現場公告`,
+        dishes: [`招牌肉燥飯`, `手切滷肉小菜`, `在地經典湯品`],
+        desc: `與前金肉燥飯、橋仔頭黃家肉燥飯齊名的「高雄肉燥飯三強」，2026年持續蟬聯《臺灣米其林指南》必比登推介。作為左營區代表性庶民料理名店，以香氣飽滿的台式肉燥擄獲在地人與國際評審味蕾。`,
+        facadeType: `classic-eatery`,
+        dishType: `hongji-rice`,
+        visualFacadeNote: `左營區整潔明亮的傳統飯舖門面與熱氣騰騰出餐窗口。`,
+        visualDishNote: `油亮琥珀肉燥澆淋熱騰白飯，搭配鮮綠青菜與家常滷味小菜。`,
+        mapX: 280,
+        mapY: 168
+      },
+      {
+        id: 16,
+        name: `老牌白糖粿（陳50年老店）`,
+        tagline: `苓雅市場熱賣60年點心・銅板價古早味`,
+        zone: `south`,
+        zoneName: `南側商圈區`,
+        district: `苓雅區`,
+        category: `snack`,
+        categoryLabel: `傳統點心`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 4.4–4.5★`,
+        address: `高雄市苓雅區自強三路與苓雅二路路口（苓雅市場內）`,
+        transit: `捷運 R8 三多商圈站／輕軌光榮碼頭站步行約 8–10 分鐘`,
+        phone: `0930-575-111`,
+        hours: `週一至週日 14:30–20:20`,
+        closedDay: `無固定公休`,
+        dishes: [`古早味白糖粿 $20`, `限量紫米炸 $20`, `炸蘿蔔糕・炸地瓜`],
+        desc: `在苓雅市場熱賣超過一甲子的高雄代表性午後小點，常常還沒開賣就有人排隊。剛炸起的白糖粿每個只要20元，外皮微酥、內裡軟綿細緻，裹上香甜花生糖粉令人一口接一口；限量版「紫米炸」與炸地瓜同樣高CP值。`,
+        facadeType: `market-fryer`,
+        dishType: `sugar-mochi`,
+        visualFacadeNote: `苓雅市場黃昏路口熱鬧油炸攤位，金黃糯米糰下鍋滋滋翻騰。`,
+        visualDishNote: `條狀金黃微酥白糖粿裹滿花生細糖粉，旁配深紫Ｑ軟限量紫米炸。`,
+        mapX: 298,
+        mapY: 328
+      },
+      {
+        id: 17,
+        name: `老店柏弘肉燥`,
+        tagline: `2026米其林必比登推介・高雄肉燥飯爭霸賽冠軍`,
+        zone: `south`,
+        zoneName: `南側商圈區`,
+        district: `苓雅區`,
+        category: `snack`,
+        categoryLabel: `宵夜名店`,
+        michelin: true,
+        budgetUnder100: true,
+        rating: `Google 4.1★`,
+        address: `高雄市苓雅區青年一路183弄`,
+        transit: `捷運紅線 R8 三多商圈站／中央公園站生活圈`,
+        phone: `07-3322516`,
+        hours: `週一至週日 17:00–00:20`,
+        closedDay: `無固定公休`,
+        dishes: [`冠軍肉燥飯（小 $39 / 大 $68）`, `招牌腿庫飯`, `苦瓜排骨湯・滷豆腐`],
+        desc: `自1969年從青年夜市路邊攤起家並傳承至第三代，不僅奪下高雄肉燥飯爭霸賽冠軍，也入選2026米其林必比登推介。琥珀色肉燥肥瘦均勻、富含膠質卻不膩口，微鹹微甜的獨門滷汁拌入熱白飯堪稱一絕，營業至凌晨更是夜貓首選。`,
+        facadeType: `night-eatery`,
+        dishType: `bohong-rice`,
+        visualFacadeNote: `苓雅區入夜後燈火通明的開放料理台與排隊宵夜食客。`,
+        visualDishNote: `膠質閃耀的琥珀肉燥飯配油亮軟嫩腿庫肉，旁佐苦瓜排骨清湯。`,
+        mapX: 356,
+        mapY: 332
+      },
+      {
+        id: 18,
+        name: `猜心泡芙`,
+        tagline: `每日只賣3小時・IG超夯金糖原味豆漿泡芙`,
+        zone: `south`,
+        zoneName: `南側商圈區`,
+        district: `苓雅區`,
+        category: `dessert`,
+        categoryLabel: `排隊甜點`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 4.5★`,
+        address: `高雄市苓雅區泰順街60號（鄰近大統百貨和平店）`,
+        transit: `捷運橘線 O7 文化中心站步行約 3 分鐘`,
+        phone: `0965-181-010`,
+        hours: `週一至週日 15:00–18:00（售完提早打烊）`,
+        closedDay: `依黑板及粉專公告`,
+        dishes: [`金糖原味豆漿泡芙 $60`, `綜合口味6入禮盒 $370`],
+        desc: `每天僅營業下午三小時的苓雅區超夯甜點小店，沒有固定菜單，全依門口黑板公告當日限定口味。必點「金糖原味豆漿泡芙」外殼極度酥脆，現擠滿滿滑順清爽的豆漿卡士達內餡，甜而不膩、口感層次極佳。`,
+        facadeType: `boutique-window`,
+        dishType: `soymilk-puff`,
+        visualFacadeNote: `泰順街木質小窗與手寫黑板菜單，午後陽光灑落排隊人潮。`,
+        visualDishNote: `金糖脆皮圓潤大泡芙，切面湧出飽滿細緻的清香豆漿卡士達。`,
+        mapX: 416,
+        mapY: 318
+      },
+      {
+        id: 19,
+        name: `碳佐麻里精品燒肉（高雄時代店）`,
+        tagline: `Google 4.9星・佔地2000坪亞洲最美水上燒肉`,
+        zone: `south`,
+        zoneName: `南側商圈區`,
+        district: `前鎮區`,
+        category: `feast`,
+        categoryLabel: `精品燒肉`,
+        michelin: false,
+        budgetUnder100: false,
+        rating: `Google 4.9★（逾5萬則）`,
+        address: `高雄市前鎮區時代南一路85號（鄰近夢時代購物中心）`,
+        transit: `捷運 R6 凱旋站轉乘輕軌 C5 夢時代站步行前往`,
+        phone: `07-5371333`,
+        hours: `週一至週五 11:30–00:00；週六至週日 11:00–00:00`,
+        closedDay: `無固定公休`,
+        dishes: [`精選單點肉品・生魚片壽司`, `2–3人精品套餐（$966–4,980）`],
+        desc: `在Google評論拿下4.9星高分與超過5萬則留言的高人氣燒肉地標，佔地2000坪的水上建築空間氣派典雅，大部分採包廂式設計兼顧隱私。從肉品品質、日式料理壽司到飯後甜點皆極具水準，聚餐慶生首選。`,
+        facadeType: `waterfront-bbq`,
+        dishType: `wagyu-grill`,
+        visualFacadeNote: `淺水池倒映木格柵水上建築與暖黃燈火，營造靜謐奢華夜色。`,
+        visualDishNote: `炭火烤網炙燒細緻大理石油花肉片，旁附日式握壽司與精緻小菜。`,
+        mapX: 332,
+        mapY: 392
+      },
+      {
+        id: 20,
+        name: `先生手作千層（新光店）`,
+        tagline: `抹茶控必訪・口感扎實的小山園抹茶起司千層`,
+        zone: `south`,
+        zoneName: `南側商圈區`,
+        district: `前鎮區`,
+        category: `dessert`,
+        categoryLabel: `千層甜點`,
+        michelin: false,
+        budgetUnder100: false,
+        rating: `Google 4.3★`,
+        address: `高雄市前鎮區廣西路498號`,
+        transit: `捷運紅線 R8 三多商圈站步行約 6 分鐘`,
+        phone: `07-3344527`,
+        hours: `週一至週日 11:00–20:00`,
+        closedDay: `無固定公休`,
+        dishes: [`小山園抹茶起司千層（單片約 $190–220）`, `6吋／8吋外帶千層`],
+        desc: `高雄極具代表性的千層蛋糕專門店，不同於鬆軟易化路線，餅皮層層堆疊出扎實滿足的口感。招牌「小山園抹茶起司」將醇厚抹茶香與店家自製微鹹起司醬完美平衡，不苦不膩，另有6吋及8吋規格可供節慶外帶。`,
+        facadeType: `dessert-salon`,
+        dishType: `matcha-crepe`,
+        visualFacadeNote: `三多商圈靜巷質感甜點門面，玻璃冰櫃內整齊陳列手作千層蛋糕。`,
+        visualDishNote: `三十層細緻蛋皮夾著翠綠抹茶奶油與起司醬，淋上濃郁抹茶淋面。`,
+        mapX: 382,
+        mapY: 365
+      },
+      {
+        id: 21,
+        name: `仁武烤鴨`,
+        tagline: `日光浴曬鴨法・日賣上千隻傳奇一鴨兩吃`,
+        zone: `suburb`,
+        zoneName: `大北高雄郊區`,
+        district: `仁武區`,
+        category: `feast`,
+        categoryLabel: `傳奇烤鴨`,
+        michelin: false,
+        budgetUnder100: false,
+        rating: `Google 4.4★（逾萬則）`,
+        address: `高雄市仁武區鳳仁路95-21號`,
+        transit: `建議自駕或由左營／仁武幹線公車前往`,
+        phone: `07-3719315`,
+        hours: `週一、週三至週五 14:00–20:00；週六至週日 09:30–20:00`,
+        closedDay: `週二公休`,
+        dishes: [`全鴨附餅 $670 / 半鴨附餅 $340`, `一鴨兩吃：片鴨捲餅＋辣炒鴨架`],
+        desc: `以獨特「日光浴曬鴨法」聞名全台，曾創下一天賣出上千隻烤鴨的驚人紀錄！油亮焦脆的片鴨搭配手工荷葉餅、蔥段與甜麵醬做成捲餅，再將鴨架大火加辣爆炒收汁，香氣四溢，無論平假日總吸引長長排隊人龍。`,
+        facadeType: `brick-kiln`,
+        dishType: `renwu-duck`,
+        visualFacadeNote: `鳳仁路旁醒目招牌與陽光下風乾懸掛的琥珀烤鴨架，人潮絡繹不絕。`,
+        visualDishNote: `油亮片鴨捲入蔥段荷葉餅與甜麵醬，旁配鍋氣奔放的辣炒鴨架。`,
+        mapX: 528,
+        mapY: 162
+      },
+      {
+        id: 22,
+        name: `舊市羊肉（岡山總店）`,
+        tagline: `2026米其林必比登推介・現宰溫體岡山羊肉爐`,
+        zone: `suburb`,
+        zoneName: `大北高雄郊區`,
+        district: `岡山區`,
+        category: `feast`,
+        categoryLabel: `羊肉料理`,
+        michelin: true,
+        budgetUnder100: false,
+        rating: `Google 4.1★`,
+        address: `高雄市岡山區河華路111號`,
+        transit: `下國道岡山交流道車程不遠，或由台鐵岡山站轉乘前往`,
+        phone: `07-6258151`,
+        hours: `週一至週日 11:00–20:00`,
+        closedDay: `無固定公休`,
+        dishes: [`當歸羊肉爐（小份 $500）`, `羊奶鍋・溫體羊乾燙`, `羊肉熱炒・飯麵`],
+        desc: `岡山最具指標性的溫體羊肉老店，入選2026米其林必比登推介。堅持採用當天現宰溫體羊肉，入口軟嫩帶皮滑順且完全無羊羶味；招牌「當歸羊肉爐」加入紅棗、枸杞與南瓜、高麗菜等豐富鮮蔬熬煮，藥膳湯頭溫潤回甘。`,
+        facadeType: `traditional-hall`,
+        dishType: `lamb-hotpot`,
+        visualFacadeNote: `岡山區寬敞雅致的中式料理餐廳門面與熱鬧聚餐圓桌。`,
+        visualDishNote: `滾沸砂鍋滿載帶皮溫體羊肉、紅棗枸杞當歸湯頭與高麗菜豆皮時蔬。`,
+        mapX: 432,
+        mapY: 64
+      },
+      {
+        id: 23,
+        name: `北平楊寶寶蒸餃（朝明店）`,
+        tagline: `2026米其林必比登推介・平價版小鼎泰豐`,
+        zone: `suburb`,
+        zoneName: `大北高雄郊區`,
+        district: `楠梓區`,
+        category: `snack`,
+        categoryLabel: `北方麵點`,
+        michelin: true,
+        budgetUnder100: true,
+        rating: `Google 4.4★`,
+        address: `高雄市楠梓區朝明路106號`,
+        transit: `捷運 R21 都會公園站或台鐵楠梓火車站步行／轉乘前往`,
+        phone: `07-3513322`,
+        hours: `週一至週日 11:00–01:00（含宵夜）`,
+        closedDay: `無固定公休`,
+        dishes: [`鮮肉・花素蒸餃`, `牛肉捲餅`, `清燉牛肉湯 $80`, `酸辣湯`],
+        desc: `1993年從市場攤位起家，連續多年榮獲米其林必比登推介。蒸餃全數現點現包、顆顆飽滿爆汁，其中包入黑木耳、青江菜、粉絲與豆乾的「花素蒸餃」亦獲米其林點名肯定；搭配酥脆牛肉捲餅與放滿牛肋條的80元清燉牛肉湯，一路賣到凌晨一點！`,
+        facadeType: `dumpling-kitchen`,
+        dishType: `steamed-dumplings`,
+        visualFacadeNote: `楠梓朝明路透亮玻璃開放廚房，白煙裊裊的竹蒸籠高高疊起。`,
+        visualDishNote: `摺紋細緻的飽滿爆汁蒸餃、金黃牛肉捲餅與牛肋條清燉牛肉湯。`,
+        mapX: 438,
+        mapY: 122
+      },
+      {
+        id: 24,
+        name: `橋仔頭黃家肉燥飯`,
+        tagline: `2026米其林必比登推介・橋頭老街一甲子老店`,
+        zone: `suburb`,
+        zoneName: `大北高雄郊區`,
+        district: `橋頭區`,
+        category: `snack`,
+        categoryLabel: `肉燥老店`,
+        michelin: true,
+        budgetUnder100: true,
+        rating: `《食代誌》9.51/10`,
+        address: `高雄市橋頭區橋南路106號（橋頭老街）`,
+        transit: `捷運 R22A 橋頭糖廠站或台鐵橋頭站步行至橋頭老街`,
+        phone: `07-6123253`,
+        hours: `日間老街營業時段（不定休）`,
+        closedDay: `不定休（建議先致電確認）`,
+        dishes: [`手工切丁肉燥飯`, `肉羹`, `綜合切料（建議人均 $100–250）`],
+        desc: `位於橋頭老街、創立超過一甲子的傳奇名店，與前金、弘記並列高雄必比登肉燥飯三強。店家以肩胛肉與三層肉手工切丁滷製，肥瘦各半、膠質豐潤，撒上香菜搭配白飯與肉羹、綜合切料，是遊覽橋頭糖廠不可錯過的古早味。`,
+        facadeType: `old-street`,
+        dishType: `qiaotou-rice`,
+        visualFacadeNote: `橋頭老街紅磚舊街屋騎樓，木桌與傳承一甲子的滷鍋香氣。`,
+        visualDishNote: `手切丁肥瘦各半肉燥點綴翠綠香菜，旁配料豐肉羹與黑白切拼盤。`,
+        mapX: 492,
+        mapY: 88
+      },
+      {
+        id: 25,
+        name: `旗山吉美香蕉蛋糕`,
+        tagline: `旗山老街逾40年老店・台版「東京芭娜娜」`,
+        zone: `suburb`,
+        zoneName: `大北高雄郊區`,
+        district: `旗山區`,
+        category: `dessert`,
+        categoryLabel: `地方伴手禮`,
+        michelin: false,
+        budgetUnder100: true,
+        rating: `Google 4.2★`,
+        address: `高雄市旗山區中山路62號（旗山老街・緊鄰天后宮）`,
+        transit: `旗山老街核心路段（近旗山轉運站，適合大北高雄與山城順遊）`,
+        phone: `07-6615006`,
+        hours: `週一至週日 09:00–22:00`,
+        closedDay: `無固定公休`,
+        dishes: [`香蕉芭娜娜 $80／條`, `旗山經典香蕉蛋糕`],
+        desc: `屹立旗山老街超過40年的人氣烘焙老店，結合旗山在地香蕉農產打造出高人氣伴手禮。其中最搶手的「香蕉芭娜娜」有著俏皮可愛的斑馬紋香蕉造型，鬆軟海綿蛋糕包裹細緻滑順的香蕉牛奶餡，濃郁奶香與蕉香交融，老少咸宜。`,
+        facadeType: `qishan-baroque`,
+        dishType: `banana-cake`,
+        visualFacadeNote: `旗山老街巴洛克山牆街屋下的人氣餅舖，櫥窗陳列黃澄澄伴手禮盒。`,
+        visualDishNote: `俏皮虎斑紋香蕉造型「香蕉芭娜娜」，切開露出滑順香蕉牛奶內餡。`,
+        mapX: 598,
+        mapY: 108
+      }
+    ];
+
+    const PRESETS = {
+      yancheng: {
+        name: `鹽埕港灣一日散步`,
+        ids: [4, 7, 6, 9, 10],
+        note: `建議動線：上午搭捷運至前金站吃興隆居湯包 → 步行/輕軌至鹽埕愛河畔品嚐北港蔡三代米糕與蒸蛋湯 → 下午鴨肉珍配樺達奶茶逛駁二 → 傍晚搭渡輪至旗津燈塔喝海景咖啡！`
+      },
+      bib: {
+        name: `2026 必比登肉燥與經典巡禮`,
+        ids: [5, 7, 6, 17, 23],
+        note: `建議動線：中午從前金肉燥飯與鹽埕北港蔡三代筒仔米糕出發，下午走訪鴨肉珍，晚餐吃柏弘冠軍肉燥飯，宵夜搭紅線北上楠梓吃營業至凌晨1點的楊寶寶蒸餃！`
+      },
+      budget: {
+        name: `銅板早吃到晚攻略`,
+        ids: [3, 1, 2, 16, 11],
+        note: `建議動線：早市到南華市場吃阿蘭雜菜湯($80) → 下午三民市場廖家黑輪三寶($50)＋黃家粉圓冰($10) → 傍晚苓雅市場老牌白糖粿($20) → 晚上捷運直達巨蛋站逛瑞豐夜市吃天使雞排！`
+      }
+    };
+
+    const appState = {
+      activeZone: `all`,
+      searchQuery: ``,
+      category: `all`,
+      michelinOnly: false,
+      budgetOnly: false,
+      savedOnly: false,
+      selectedPinId: 7,
+      savedIds: [],
+      tripNote: ``
+    };
+
+    let zoneChartInstance = null;
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function getShopById(id) {
+      return SHOPS.find(s => s.id === Number(id)) || null;
+    }
+
+    function getFilteredShops() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return SHOPS.filter(shop => {
+        if (appState.activeZone !== `all` && shop.zone !== appState.activeZone) return false;
+        if (appState.category !== `all` && shop.category !== appState.category) return false;
+        if (appState.michelinOnly && !shop.michelin) return false;
+        if (appState.budgetOnly && !shop.budgetUnder100) return false;
+        if (appState.savedOnly && !appState.savedIds.includes(shop.id)) return false;
+        if (q) {
+          const hay = [
+            shop.name,
+            shop.tagline,
+            shop.zoneName,
+            shop.district,
+            shop.categoryLabel,
+            shop.address,
+            shop.desc,
+            shop.dishes.join(` `)
+          ].join(` `).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    /* Bespoke Storefront & Dish Dual-Scene SVG Renderer */
+    function renderRadialMap() {
+      const svg = document.getElementById(`radial-map-svg`);
+      if (!svg) return;
+
+      const filteredIds = new Set(getFilteredShops().map(s => s.id));
+      const zoneFills = {
+        station: appState.activeZone === `station` ? `var(--zone-station-tint)` : `rgb(184 74 36 / 0.05)`,
+        west: appState.activeZone === `west` ? `var(--zone-west-tint)` : `rgb(29 99 86 / 0.05)`,
+        north: appState.activeZone === `north` ? `var(--zone-north-tint)` : `rgb(181 137 62 / 0.07)`,
+        south: appState.activeZone === `south` ? `var(--zone-south-tint)` : `rgb(140 56 56 / 0.05)`,
+        suburb: appState.activeZone === `suburb` ? `var(--zone-suburb-tint)` : `rgb(110 71 48 / 0.05)`
+      };
+
+      const sectorMarkup = `
+        <!-- Suburb Sector (Top-Right / Greater North) -->
+        <g class="map-sector" onclick="selectZone('suburb')" onkeydown="handleMapKey(event, 'zone', 'suburb')" tabindex="0" role="button" aria-label="篩選大北高雄郊區">
+          <path d="M 380 20 L 680 20 L 680 215 L 420 215 L 380 185 Z" fill="${zoneFills.suburb}" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="5 4"/>
+          <text x="590" y="48" text-anchor="middle" fill="var(--secondary)" font-size="13" font-weight="700">5. 大北高雄郊區</text>
+          <text x="590" y="66" text-anchor="middle" fill="var(--on-surface-variant)" font-size="11">岡山・橋頭・楠梓・仁武・旗山</text>
+        </g>
+
+        <!-- North Sector (Arena & Ruifeng) -->
+        <g class="map-sector" onclick="selectZone('north')" onkeydown="handleMapKey(event, 'zone', 'north')" tabindex="0" role="button" aria-label="篩選北側巨蛋夜市區">
+          <path d="M 210 20 L 405 20 L 405 200 L 250 200 Z" fill="${zoneFills.north}" stroke="var(--outline)" stroke-width="1.2"/>
+          <text x="275" y="48" text-anchor="middle" fill="var(--secondary)" font-size="13" font-weight="700">3. 北側巨蛋夜市區</text>
+          <text x="275" y="66" text-anchor="middle" fill="var(--on-surface-variant)" font-size="11">左營・瑞豐夜市・漢神巨蛋</text>
+        </g>
+
+        <!-- West Sector (Yancheng & Harbor) -->
+        <g class="map-sector" onclick="selectZone('west')" onkeydown="handleMapKey(event, 'zone', 'west')" tabindex="0" role="button" aria-label="篩選西側老城港灣區">
+          <path d="M 20 155 L 265 195 L 265 360 L 20 390 Z" fill="${zoneFills.west}" stroke="var(--outline)" stroke-width="1.2"/>
+          <text x="115" y="185" text-anchor="middle" fill="var(--tertiary)" font-size="13" font-weight="700">2. 西側老城港灣區</text>
+          <text x="115" y="203" text-anchor="middle" fill="var(--on-surface-variant)" font-size="11">鹽埕・哈瑪星・旗津燈塔</text>
+        </g>
+
+        <!-- South Sector (Sanduo & Dream Mall) -->
+        <g class="map-sector" onclick="selectZone('south')" onkeydown="handleMapKey(event, 'zone', 'south')" tabindex="0" role="button" aria-label="篩選南側商圈區">
+          <path d="M 265 305 L 485 280 L 485 455 L 235 455 Z" fill="${zoneFills.south}" stroke="var(--outline)" stroke-width="1.2"/>
+          <text x="360" y="438" text-anchor="middle" fill="var(--data-4)" font-size="13" font-weight="700">4. 南側商圈區</text>
+          <text x="360" y="454" text-anchor="middle" fill="var(--on-surface-variant)" font-size="11">苓雅市場・三多商圈・夢時代</text>
+        </g>
+
+        <!-- Station Core Sector (Center Hub) -->
+        <g class="map-sector" onclick="selectZone('station')" onkeydown="handleMapKey(event, 'zone', 'station')" tabindex="0" role="button" aria-label="篩選車站核心區">
+          <ellipse cx="342" cy="248" rx="84" ry="52" fill="${zoneFills.station}" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="342" y="209" text-anchor="middle" fill="var(--primary)" font-size="12.5" font-weight="700">1. 車站核心區</text>
+        </g>
+      `;
+
+      const transitLinesMarkup = `
+        <!-- Red Line North-South -->
+        <path d="M 480 42 L 420 110 L 342 150 L 342 390" fill="none" stroke="var(--viz-rail-red)" stroke-width="3" opacity="0.55"/>
+        <!-- Orange Line West-East -->
+        <path d="M 168 308 L 235 286 L 342 268 L 460 278" fill="none" stroke="var(--viz-rail-orange)" stroke-width="3" opacity="0.55"/>
+        <!-- Light Rail Loop -->
+        <path d="M 184 268 Q 186 355 322 392" fill="none" stroke="var(--viz-rail-green)" stroke-width="2.5" stroke-dasharray="5 4" opacity="0.7"/>
+        <!-- Suburban Highway/Rail to Renwu & Qishan -->
+        <path d="M 342 248 L 528 162 L 598 108" fill="none" stroke="var(--outline)" stroke-width="2" stroke-dasharray="4 4" opacity="0.7"/>
+
+        <!-- Kaohsiung Main Station Anchor -->
+        <g transform="translate(342, 248)">
+          <circle cx="0" cy="0" r="14" fill="var(--primary)" stroke="var(--background)" stroke-width="3"/>
+          <text x="0" y="4" text-anchor="middle" fill="var(--on-primary)" font-size="10" font-weight="700">車站</text>
+          <text x="0" y="-20" text-anchor="middle" fill="var(--on-surface)" font-size="11" font-weight="700">高雄車站 R11</text>
+        </g>
+      `;
+
+      const pinsMarkup = SHOPS.map(shop => {
+        const isMatch = filteredIds.has(shop.id);
+        const isSelected = appState.selectedPinId === shop.id;
+        const opacity = isMatch ? `1` : `0.26`;
+        const fill = shop.michelin ? `var(--tertiary)` : `var(--primary)`;
+        const ring = isSelected ? `var(--on-surface)` : `var(--background)`;
+        const radius = isSelected ? 12 : 9.5;
+        return `
+          <g class="map-pin" opacity="${opacity}" onclick="inspectPin(${shop.id})" onkeydown="handleMapKey(event, 'pin', ${shop.id})" tabindex="0" role="button" aria-label="預覽 #${shop.id} ${escapeHtml(shop.name)}">
+            ${shop.michelin ? `<circle cx="${shop.mapX}" cy="${shop.mapY}" r="${radius + 3.5}" fill="none" stroke="var(--tertiary)" stroke-width="1.5"/>` : ``}
+            <circle cx="${shop.mapX}" cy="${shop.mapY}" r="${radius}" fill="${fill}" stroke="${ring}" stroke-width="${isSelected ? 2.5 : 1.8}"/>
+            <text x="${shop.mapX}" y="${shop.mapY + 3.5}" text-anchor="middle" fill="var(--on-primary)" font-size="8.5" font-weight="700">${shop.id}</text>
+          </g>
+        `;
+      }).join(``);
+
+      svg.innerHTML = sectorMarkup + transitLinesMarkup + pinsMarkup;
+    }
+
+    function updateZoneBrief() {
+      const info = ZONES[appState.activeZone] || ZONES.all;
+      const pillEl = document.getElementById(`zone-brief-pill`);
+      const michelinEl = document.getElementById(`zone-brief-michelin`);
+      const titleEl = document.getElementById(`zone-brief-title`);
+      const descEl = document.getElementById(`zone-brief-desc`);
+      const transitEl = document.getElementById(`zone-brief-transit`);
+
+      if (pillEl) pillEl.textContent = info.pill;
+      if (michelinEl) michelinEl.textContent = info.michelinLabel;
+      if (titleEl) titleEl.textContent = info.title;
+      if (descEl) descEl.textContent = info.desc;
+      if (transitEl) {
+        const span = transitEl.querySelector(`span`);
+        if (span) span.textContent = info.transit;
+      }
+    }
+
+    function inspectPin(shopId) {
+      const shop = getShopById(shopId);
+      if (!shop) return;
+      appState.selectedPinId = shop.id;
+      const badgeEl = document.getElementById(`inspector-badge`);
+      const titleEl = document.getElementById(`inspector-title`);
+      const descEl = document.getElementById(`inspector-desc`);
+      const actionsEl = document.getElementById(`inspector-actions`);
+
+      if (badgeEl) {
+        badgeEl.className = shop.michelin ? `badge-emerald` : `badge-brass`;
+        badgeEl.textContent = shop.michelin ? `${shop.zoneName}・米其林必比登` : `${shop.zoneName}・${shop.categoryLabel}`;
+      }
+      if (titleEl) titleEl.textContent = `${shop.name}（#${String(shop.id).padStart(2, `0`)}）`;
+      if (descEl) descEl.textContent = `${shop.visualFacadeNote} ${shop.visualDishNote} 招牌：${shop.dishes[0]}。`;
+      if (actionsEl) {
+        const isSaved = appState.savedIds.includes(shop.id);
+        actionsEl.innerHTML = `
+          <button type="button" class="btn-primary" onclick="scrollToShopCard(${shop.id})">
+            前往店家卡片
+          </button>
+          <button type="button" class="btn-secondary" onclick="toggleBookmark(${shop.id})">
+            ${isSaved ? `已收錄於路線` : `加入我的路線`}
+          </button>
+        `;
+      }
+      renderRadialMap();
+    }
+
+    function scrollToShopCard(shopId) {
+      let card = document.getElementById(`shop-card-${shopId}`);
+      if (!card) {
+        appState.activeZone = `all`;
+        appState.category = `all`;
+        appState.michelinOnly = false;
+        appState.budgetOnly = false;
+        appState.savedOnly = false;
+        appState.searchQuery = ``;
+        syncFilterUI();
+        renderAll();
+        card = document.getElementById(`shop-card-${shopId}`);
+      }
+      if (card) {
+        card.scrollIntoView({ behavior: `smooth`, block: `center` });
+        card.classList.add(`is-highlighted`);
+        setTimeout(() => {
+          card.classList.remove(`is-highlighted`);
+        }, 1800);
+      }
+    }
+
+    /* Render 25 Shop Cards */
+
+    function getGoogleMapsQueryUrl(shop) {
+      const query = `${shop.name} ${shop.address} 高雄`;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+    function getGoogleMapsEmbedUrl(shop) {
+      const query = `${shop.name} ${shop.address} 高雄`;
+      return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+    }
+    function getGoogleStreetViewUrl(shop) {
+      const query = `${shop.name} ${shop.address} 高雄`;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}&layer=c`;
+    }
+    function getGooglePhotoSearchUrl(shop) {
+      const query = `${shop.name} ${shop.address} 高雄 店面`;
+      return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
+    }
+
+    function renderShopCards() {
+      const grid = document.getElementById(`shops-grid`);
+      const summary = document.getElementById(`results-summary`);
+      if (!grid) return;
+
+      const filtered = getFilteredShops();
+      if (summary) {
+        summary.innerHTML = `目前顯示 <strong>${filtered.length}</strong> / ${SHOPS.length} 家高雄推薦美食`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="no-results-panel">
+            <h3 class="panel-title">找不到符合條件的高雄美食店家</h3>
+            <p class="panel-subtitle" style="margin-bottom: var(--space-md);">
+              目前的區域、類型或搜尋關鍵字組合沒有對應店家，建議放寬條件或重設篩選。
+            </p>
+            <button type="button" class="btn-primary" onclick="resetFilters()">
+              重設並顯示全部 25 家店家
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(shop => {
+        const isSaved = appState.savedIds.includes(shop.id);
+        const numStr = `#` + String(shop.id).padStart(2, `0`);
+        const dishChips = shop.dishes.map(d => `<span class="dish-chip">${escapeHtml(d)}</span>`).join(``);
+        return `
+          <article id="shop-card-${shop.id}" class="shop-card">
+            <div class="shop-card-top">
+              <div class="shop-id-group">
+                <span class="shop-number">${numStr}</span>
+                <span class="badge-brass">${escapeHtml(shop.zoneName)}</span>
+                ${shop.michelin ? `<span class="badge-emerald">米其林必比登推介</span>` : `<span class="zone-pill">${escapeHtml(shop.categoryLabel)}</span>`}
+              </div>
+              <button
+                type="button"
+                class="btn-bookmark ${isSaved ? `is-saved` : ``}"
+                onclick="toggleBookmark(${shop.id})"
+                aria-pressed="${isSaved ? `true` : `false`}"
+              >
+                ${isSaved ? `✓ 已加路線` : `+ 加入路線`}
+              </button>
+            </div>
+
+            <div class="visual-showcase">
+              <div class="storefront-live-panel">
+              <iframe class="storefront-live-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                title="${escapeHtml(shop.name)} Google 地圖位置"
+                src="${getGoogleMapsEmbedUrl(shop)}"></iframe>
+              <div class="storefront-live-actions">
+                <a class="primary" href="${getGoogleMapsQueryUrl(shop)}" target="_blank" rel="noopener noreferrer">開啟 Google 地圖／店家照片</a>
+                <a href="${getGoogleStreetViewUrl(shop)}" target="_blank" rel="noopener noreferrer">在 Google 地圖找街景</a>
+                <a href="${getGooglePhotoSearchUrl(shop)}" target="_blank" rel="noopener noreferrer">搜尋店面實景照片</a>
+              </div>
+              <div class="storefront-live-note">地圖與照片由 Google 即時提供。要看街景，請開啟 Google 地圖後點選街景縮圖或拖曳小黃人；部分地點可能沒有街景。</div>
+            </div>
+              <div class="visual-caption-bar">
+                <div><strong>門面特色：</strong>${escapeHtml(shop.visualFacadeNote)}</div>
+                <div><strong>餐點特色：</strong>${escapeHtml(shop.visualDishNote)}</div>
+              </div>
+            </div>
+
+            <div class="shop-body">
+              <div class="shop-title-row">
+                <div>
+                  <h3 class="shop-name">${escapeHtml(shop.name)}</h3>
+                  <p class="shop-tagline">${escapeHtml(shop.tagline)}</p>
+                </div>
+                <span class="zone-pill" style="flex-shrink: 0;">${escapeHtml(shop.rating)}</span>
+              </div>
+
+              <p class="shop-desc">${escapeHtml(shop.desc)}</p>
+
+              <div class="dish-chips-box">
+                <span class="dish-chips-label">招牌菜色與參考價位</span>
+                <div class="dish-chips">${dishChips}</div>
+              </div>
+
+              <div class="shop-meta-list">
+                <div class="shop-meta-row">
+                  <span><strong>地址：</strong>${escapeHtml(shop.address)}</span>
+                </div>
+                <div class="shop-meta-row">
+                  <span><strong>交通：</strong>${escapeHtml(shop.transit)}</span>
+                </div>
+                <div class="shop-meta-row">
+                  <span><strong>營業與電話：</strong>${escapeHtml(shop.hours)}（${escapeHtml(shop.closedDay)}）｜${escapeHtml(shop.phone)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="shop-card-footer">
+              <span style="font-size: 0.8125rem; color: var(--on-surface-variant);">
+                ${shop.budgetUnder100 ? `✓ 銅板百元內可享經典品項` : `聚餐・伴手禮・精品體驗`}
+              </span>
+              <button type="button" class="btn-secondary" style="min-height: 36px; padding: 4px 12px; font-size: 0.8125rem;" onclick="inspectPin(${shop.id})">
+                在地圖標示位置
+              </button>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    /* Render Zone Chart with Chart.js */
+    function renderZoneChart() {
+      const canvas = document.getElementById(`zone-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const zoneKeys = [`station`, `west`, `north`, `south`, `suburb`];
+      const labels = zoneKeys.map(k => ZONES[k].name);
+      const michelinCounts = zoneKeys.map(k => SHOPS.filter(s => s.zone === k && s.michelin).length);
+      const budgetCounts = zoneKeys.map(k => SHOPS.filter(s => s.zone === k && s.budgetUnder100).length);
+
+      if (zoneChartInstance) {
+        zoneChartInstance.destroy();
+      }
+
+      zoneChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `百元內銅板可得`,
+              data: budgetCounts,
+              backgroundColor: getCssVar(`--data-3`),
+              borderRadius: 4
+            },
+            {
+              label: `米其林必比登推介`,
+              data: michelinCounts,
+              backgroundColor: getCssVar(`--data-2`),
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: `y`,
+          plugins: {
+            legend: {
+              position: `bottom`,
+              labels: {
+                color: getCssVar(`--on-surface`),
+                boxWidth: 12,
+                font: { size: 11 }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 5,
+              ticks: { stepSize: 1, color: getCssVar(`--on-surface-variant`) },
+              grid: { color: getCssVar(`--outline-variant`) }
+            },
+            y: {
+              ticks: { color: getCssVar(`--on-surface`), font: { weight: `600`, size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    /* Render Route Planner */
+    function renderSavedRoute() {
+      const container = document.getElementById(`saved-route-container`);
+      const kpiCount = document.getElementById(`kpi-saved-count`);
+      const kpiCaption = document.getElementById(`kpi-saved-caption`);
+
+      const savedShops = appState.savedIds.map(id => getShopById(id)).filter(Boolean);
+
+      if (kpiCount) kpiCount.textContent = `${savedShops.length} 站`;
+      if (kpiCaption) {
+        kpiCaption.textContent = savedShops.length > 0
+          ? `橫跨 ${new Set(savedShops.map(s => s.zone)).size} 個分區已收藏`
+          : `可跨工作階段保存行程`;
+      }
+
+      if (!container) return;
+
+      if (savedShops.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state-box">
+            <strong>尚未加入任何高雄美食站點</strong>
+            <p style="margin: var(--space-xs) 0 0; font-size: 0.875rem;">
+              點擊任一店家卡片右上角的「+ 加入路線」，或於右側快速套用推薦一日遊組合。
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="saved-list">
+          ${savedShops.map((shop, idx) => `
+            <div class="saved-item">
+              <div class="saved-item-info">
+                <div class="saved-item-title">
+                  第 ${idx + 1} 站｜${escapeHtml(shop.name)}
+                  ${shop.michelin ? `<span class="badge-emerald" style="margin-left: 6px; padding: 1px 8px;">必比登</span>` : ``}
+                </div>
+                <div class="saved-item-sub">
+                  ${escapeHtml(shop.zoneName)}・${escapeHtml(shop.district)}｜招牌：${escapeHtml(shop.dishes[0])}｜公休：${escapeHtml(shop.closedDay)}
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" style="min-height: 36px; padding: 4px 12px; font-size: 0.8125rem;" onclick="toggleBookmark(${shop.id})">
+                移除
+              </button>
+            </div>
+          `).join(``)}
+        </div>
+      `;
+    }
+
+    /* Filter & Interaction Handlers (Hoisted function declarations) */
+    function syncFilterUI() {
+      document.querySelectorAll(`.zone-tab-btn`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.zone === appState.activeZone);
+      });
+      const searchEl = document.getElementById(`search-input`);
+      if (searchEl && searchEl.value !== appState.searchQuery) searchEl.value = appState.searchQuery;
+      const catEl = document.getElementById(`category-select`);
+      if (catEl) catEl.value = appState.category;
+
+      const mChip = document.getElementById(`chip-michelin`);
+      if (mChip) mChip.classList.toggle(`is-active`, appState.michelinOnly);
+      const bChip = document.getElementById(`chip-budget`);
+      if (bChip) bChip.classList.toggle(`is-active`, appState.budgetOnly);
+      const sChip = document.getElementById(`chip-saved`);
+      if (sChip) sChip.classList.toggle(`is-active`, appState.savedOnly);
+    }
+
+    function handleMapKey(event, kind, target) {
+      if (event.key === `Enter` || event.key === ` `) {
+        event.preventDefault();
+        if (kind === `zone`) selectZone(target);
+        if (kind === `pin`) inspectPin(target);
+      }
+    }
+
+    function selectZone(zoneId) {
+      appState.activeZone = zoneId;
+      syncFilterUI();
+      updateZoneBrief();
+      renderRadialMap();
+      renderShopCards();
+      persistState();
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = val;
+      renderRadialMap();
+      renderShopCards();
+    }
+
+    function handleCategoryChange(val) {
+      appState.category = val;
+      renderRadialMap();
+      renderShopCards();
+    }
+
+    function toggleFilterFlag(flagName) {
+      if (flagName === `michelin`) appState.michelinOnly = !appState.michelinOnly;
+      if (flagName === `budget`) appState.budgetOnly = !appState.budgetOnly;
+      if (flagName === `savedOnly`) appState.savedOnly = !appState.savedOnly;
+      syncFilterUI();
+      renderRadialMap();
+      renderShopCards();
+    }
+
+    function resetFilters() {
+      appState.activeZone = `all`;
+      appState.searchQuery = ``;
+      appState.category = `all`;
+      appState.michelinOnly = false;
+      appState.budgetOnly = false;
+      appState.savedOnly = false;
+      syncFilterUI();
+      updateZoneBrief();
+      renderRadialMap();
+      renderShopCards();
+    }
+
+    function toggleBookmark(shopId) {
+      const idx = appState.savedIds.indexOf(shopId);
+      if (idx >= 0) {
+        appState.savedIds.splice(idx, 1);
+      } else {
+        appState.savedIds.push(shopId);
+      }
+      renderShopCards();
+      renderSavedRoute();
+      inspectPin(appState.selectedPinId);
+      persistState(`已更新行程收藏清單`);
+    }
+
+    function handleNoteInput(val) {
+      appState.tripNote = val;
+      persistState(`備忘錄已更新並儲存`);
+    }
+
+    function applyPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+      appState.savedIds = preset.ids.slice();
+      appState.tripNote = preset.note;
+      const noteEl = document.getElementById(`trip-notes-input`);
+      if (noteEl) noteEl.value = appState.tripNote;
+      renderShopCards();
+      renderSavedRoute();
+      persistState(`已套用「${preset.name}」路線`);
+    }
+
+    function clearSavedRoute(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再點一次確認清空`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="trash-2" width="16" height="16"></i> 清空路線`;
+            if (typeof lucide !== `undefined`) lucide.createIcons();
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="trash-2" width="16" height="16"></i> 清空路線`;
+      if (typeof lucide !== `undefined`) lucide.createIcons();
+
+      appState.savedIds = [];
+      appState.tripNote = ``;
+      const noteEl = document.getElementById(`trip-notes-input`);
+      if (noteEl) noteEl.value = ``;
+      renderShopCards();
+      renderSavedRoute();
+      persistState(`已清空路線收藏`);
+    }
+
+    function exportItinerary() {
+      const savedShops = appState.savedIds.map(id => getShopById(id)).filter(Boolean);
+      const statusEl = document.getElementById(`planner-status`);
+      if (savedShops.length === 0) {
+        if (statusEl) statusEl.textContent = `請先加入至少 1 家店家後再匯出行程清單。`;
+        return;
+      }
+      const lines = [
+        `高雄美食五大區域互動導覽｜我的美食行程清單`,
+        `========================================`,
+        ``
+      ];
+      savedShops.forEach((s, i) => {
+        lines.push(`${i + 1}. ${s.name}（${s.zoneName}・${s.district}）`);
+        lines.push(`   地址：${s.address}`);
+        lines.push(`   交通：${s.transit}`);
+        lines.push(`   營業：${s.hours}（${s.closedDay}）`);
+        lines.push(`   招牌：${s.dishes.join(` / `)}`);
+        lines.push(``);
+      });
+      if (appState.tripNote.trim()) {
+        lines.push(`行程備忘錄：`);
+        lines.push(appState.tripNote.trim());
+      }
+      const textOut = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: textOut,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `kaohsiung-food-itinerary.txt`
+        });
+        if (statusEl) statusEl.textContent = `已匯出 kaohsiung-food-itinerary.txt。`;
+      } else {
+        if (statusEl) statusEl.textContent = `預覽環境不支援檔案下載，請於正式環境使用匯出功能。`;
+      }
+    }
+
+    async function persistState(statusMessage) {
+      const statusEl = document.getElementById(`planner-status`);
+      if (statusEl && statusMessage) {
+        statusEl.textContent = statusMessage;
+      }
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            savedIds: appState.savedIds,
+            tripNote: appState.tripNote,
+            activeZone: appState.activeZone
+          });
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `狀態儲存時發生暫時性錯誤，請稍後再試。`;
+      }
+    }
+
+    function renderAll() {
+      syncFilterUI();
+      updateZoneBrief();
+      renderRadialMap();
+      renderShopCards();
+      renderSavedRoute();
+      inspectPin(appState.selectedPinId);
+      renderZoneChart();
+      if (typeof lucide !== `undefined`) {
+        lucide.createIcons();
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const savedState = await window.notebookAppApi.getAppState();
+          if (savedState && typeof savedState === `object`) {
+            if (Array.isArray(savedState.savedIds)) {
+              appState.savedIds = savedState.savedIds.filter(id => Boolean(getShopById(id)));
+            }
+            if (typeof savedState.tripNote === `string`) {
+              appState.tripNote = savedState.tripNote;
+              const noteEl = document.getElementById(`trip-notes-input`);
+              if (noteEl) noteEl.value = appState.tripNote;
+            }
+            if (typeof savedState.activeZone === `string` && ZONES[savedState.activeZone]) {
+              appState.activeZone = savedState.activeZone;
+            }
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults if no saved state
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
